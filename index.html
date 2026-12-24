@@ -94,8 +94,9 @@ h1 small{display:block;font-size:.36em}
 .live .gift span{transition:opacity .4s .2s,transform .5s .2s cubic-bezier(.2,1,.35,1)}
 .live .gift[aria-expanded=false] span{opacity:0;transform:translateY(-14px)}
 .live .gift[aria-expanded=false]:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
-.refs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr);gap:clamp(14px,2vw,28px);margin-top:28px}
+.refs{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr);gap:clamp(14px,2vw,28px);margin-top:28px}
 figure{margin:0}
+@media(max-width:520px){.on3d .refs{margin-top:112px!important}}
 .refs video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;background:var(--deep)}
 figcaption,.refs footer{font-weight:700;font-size:20px;margin-top:12px;line-height:1.35}
 figcaption span,.refs footer span{display:block;font-weight:500;font-size:16px}
@@ -139,6 +140,15 @@ html:has(dialog[open]){overflow:hidden}
 #newyear .go{justify-content:center;margin-top:28px}
 .end{position:relative;background:#fff;color:var(--ink);padding:clamp(28px,4vw,56px) 0 32px}
 .end svg{position:absolute;bottom:calc(100% - 1px);left:0;width:100%;height:clamp(50px,8vw,120px)}
+.end>svg{z-index:1;pointer-events:none}
+#slope{position:absolute;z-index:2;inset:auto 0 100%;height:420px;overflow-x:clip;pointer-events:none}
+#ski{position:absolute;left:0;bottom:0;width:clamp(150px,18vw,230px);aspect-ratio:1.2;transform-origin:50% 100%;cursor:pointer;pointer-events:auto;display:none}
+#ski canvas,#perch canvas{width:100%;height:100%;display:block;position:relative}
+#ski span{position:absolute;left:78%;bottom:62%;white-space:nowrap;background:#fff;color:var(--red);font:400 19px/1 var(--display);padding:10px 15px;border-radius:16px;opacity:0;scale:.6;transition:opacity .25s,scale .35s cubic-bezier(.2,1.5,.35,1)}
+#ski.hi span{opacity:1;scale:1}
+.on3d #ski,.on3d #perch{display:block}
+#perch{position:absolute;z-index:2;right:4%;bottom:100%;width:clamp(104px,15vw,150px);aspect-ratio:.87;translate:0 21%;display:none;pointer-events:none}
+#perch::before{content:"";position:absolute;left:4%;top:5%;width:92%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff8e6,#f3deb4);clip-path:inset(0 0 21% 0)}
 .end .wrap{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}
 .end h3{font:400 clamp(24px,2.8vw,38px)/1.15 var(--display);max-width:18em}
 .end p{margin-top:6px}
@@ -213,6 +223,7 @@ html:has(dialog[open]){overflow:hidden}
 
     <h3 class="sub">Kind words from clients</h3>
     <div class="refs">
+      <div id="perch" aria-hidden="true"><canvas></canvas></div>
       <figure><video controls playsinline preload="none" poster="videos/paz-poster.jpg" src="videos/paz-review.mp4" aria-label="Video review from Paz"></video><figcaption>Paz <span>Video review, 0:38</span></figcaption></figure>
       <figure><video controls playsinline preload="none" poster="videos/andres-poster.jpg" src="videos/andres-review.mp4" aria-label="Video review from Andres"></video><figcaption>Andres <span>Video review, 0:56</span></figcaption></figure>
       <div class="side"><blockquote>
@@ -247,6 +258,7 @@ html:has(dialog[open]){overflow:hidden}
 </div></dialog>
 
 <footer class="end">
+  <div id="slope" aria-hidden="true"><div id="ski"><canvas></canvas><span>Ho ho ho!</span></div></div>
   <svg viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 120V62C180 4 380 14 640 66s560 48 800-22v76z"/></svg>
   <div class="wrap">
     <div><h3>Is a new website on your list for next year?</h3><p>I'd love to build it with you.</p></div>
@@ -367,7 +379,7 @@ function bake(node,moving=[]){
  return node}
 
 /* ---------- Santa ---------- */
-function makeSanta(){
+function makeSanta(pose){
  const g=new THREE.Group();
  add(g,ball,M.red,[0,.72,0],[.74,.82,.78]);
  add(g,ring(.74,.12),M.fur,[0,.2,0],1,[Math.PI/2,0,0]);
@@ -395,9 +407,16 @@ function makeSanta(){
  const a=new THREE.Group();a.position.set(.05,1.15,.6);g.add(a);
  limb(a,M.red,[0,0,0],[.12,.22,.45],.21,.18);limb(a,M.red,[.12,.22,.45],[.22,.78,.55],.18,.16);
  add(a,ring(.17,.07),M.fur,[.22,.8,.55],1,[Math.PI/2,0,0]);add(a,ball,M.mitt,[.23,1.03,.56],[.13,.2,.17]);add(a,ball,M.mitt,[.23,.98,.38],[.06,.11,.07],[.6,0,0]);
- // legs
- for(const s of[1,-1]){limb(g,M.red,[.35,.12,s*.3],[.95,.08,s*.32],.26,.21);add(g,ball,M.black,[1.12,-.12,s*.32],[.24,.3,.19])}
- bake(h);bake(a);bake(g,[h,a]);return{g,h,a};
+ // legs: stretched out in the sleigh, bent on skis, or dangling from a ledge
+ const legs=[],low=new THREE.Group();
+ for(const s of[1,-1]){const z=s*.33;
+  if(pose==='ski'){limb(low,M.red,[0,.15,z],[.42,-.18,z],.29,.24);limb(low,M.red,[.42,-.18,z],[.12,-.58,z],.23,.2);add(low,ring(.21,.06),M.fur,[.14,-.54,z],1,[Math.PI/2,.5,0]);limb(low,M.black,[.12,-.6,z],[.1,-.74,z],.2,.21);add(low,ball,M.black,[.24,-.76,z],[.34,.14,.2]);
+   add(low,new RoundedBoxGeometry(3.1,.07,.24,3,.03),M.gold,[.1,-.92,z]);tube(low,M.gold,[[1.6,-.92,z],[1.85,-.88,z],[2.02,-.72,z],[2.06,-.58,z]],.075,16)}
+  else if(pose==='sit'){limb(g,M.red,[.2,.12,z],[.85,.12,z],.27,.23);const l=new THREE.Group();l.position.set(.85,.12,z);g.add(l);limb(l,M.red,[0,0,0],[0,-.42,0],.23,.2);add(l,ring(.21,.065),M.fur,[0,-.42,0],1,[Math.PI/2,0,0]);limb(l,M.black,[0,-.46,0],[0,-.62,0],.2,.2);add(l,ball,M.black,[.13,-.68,0],[.33,.17,.21]);legs.push(l)}
+  else{limb(g,M.red,[.35,.12,s*.3],[.95,.08,s*.32],.26,.21);add(g,ball,M.black,[1.12,-.12,s*.32],[.24,.3,.19])}}
+ if(pose==='ski'){bake(low);const rod=(n,a,b)=>{limb(n,M.gold,a,b,.035);const q=b.map((v,i)=>v+(a[i]-v)*.12);add(n,ball,M.black,q,[.13,.05,.13])};rod(g,[1.1,1.05,-.4],[.05,-.75,-.75]);rod(a,[.23,1.08,.56],[1.62,.1,.72])}
+ if(pose==='sit'){add(g,new RoundedBoxGeometry(.5,.5,.5,3,.04),M.sleigh,[1.3,1.12,-.32]);add(g,new THREE.BoxGeometry(.51,.51,.12),M.gold,[1.3,1.12,-.32]);add(g,new THREE.BoxGeometry(.12,.51,.51),M.gold,[1.3,1.12,-.32]);add(g,puff,M.gold,[1.3,1.42,-.32],[.16,.1,.16])}
+ bake(h);bake(a);bake(g,[h,a,...legs]);return{g,h,a,legs,low};
 }
 
 /* ---------- sleigh ---------- */
@@ -746,7 +765,43 @@ function presents(){
    R.setViewport(x,y,b.width,b.height);R.setScissor(x,y,b.width,b.height);R.render(it.S,cam)})};
  requestAnimationFrame(draw);
 }
+/* ---------- two more Santas: one skis along the footer, one sits on a review ----------
+   Both are drawn by a single hidden renderer and copied into plain 2D canvases. */
+function extras(){
+ const end=document.querySelector('.end'),svg=end.querySelector(':scope>svg'),path=svg.querySelector('path'),ski=$('ski'),perch=$('perch'),dpr=Math.min(devicePixelRatio,2);
+ const R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.toneMapping=THREE.NeutralToneMapping;R.setClearColor(0,0);
+ const S=new THREE.Scene();S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.4;
+ S.add(new THREE.HemisphereLight('#dcecff','#ffffff',1));const l=new THREE.DirectionalLight('#fff0dc',2.4);l.position.set(4,7,8);S.add(l);
+ const cam=new THREE.PerspectiveCamera(20,1,.1,40);cam.position.set(0,1.05,11.4);
+ const actor=(box,pose)=>{const m=makeSanta(pose),body=new THREE.Group();body.add(m.g,m.low);S.add(body);const cv=box.querySelector('canvas'),A={box,m,body,cv,cx:cv.getContext('2d'),near:false};
+  new IntersectionObserver(e=>A.near=e[0].isIntersecting,{rootMargin:'300px'}).observe(box.parentElement);return A};
+ const K=actor(ski,'ski'),P=actor(perch,'sit');
+ const paint=A=>{const w=Math.round(A.box.clientWidth*dpr),h=Math.round(A.box.clientHeight*dpr);if(!w)return;if(A.cv.width!==w||A.cv.height!==h){A.cv.width=w;A.cv.height=h}
+  K.body.visible=A===K;P.body.visible=A===P;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();R.render(S,cam);A.cx.clearRect(0,0,w,h);A.cx.drawImage(R.domElement,0,0)};
+ // snow thrown up behind the skis
+ const spray=Array.from({length:26},(_,i)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),M.fur);K.body.add(b);return{b,p:i/26,r:rnd(),z:rnd(-.5,.5)}});
+ // height of the snow line for any x, read from the drawn curve
+ const line=[];{const n=path.getTotalLength();for(let i=0;i<=400;i++){const q=path.getPointAtLength(n*i/400);if(q.y<119&&(!line.length||q.x>line.at(-1)[0]))line.push([q.x/1440,q.y/120])}}
+ const snowAt=u=>{let i=1;while(i<line.length-1&&line[i][0]<u)i++;const[a,b]=[line[i-1],line[i]];return a[1]+(b[1]-a[1])*clamp((u-a[0])/(b[0]-a[0]||1))};
+ let x=null,dir=1,wait=0,air=0,spot=.5,prev=0,done='';document.documentElement.classList.add('on3d');
+ ski.onclick=()=>{if(!air)air=1};
+ const draw=now=>{requestAnimationFrame(draw);const dt=Math.min((now-prev)/1000,.05);prev=now;const off=$('still')?.getAttribute('aria-pressed')==='true',t=off?0:now/1000;
+  if(!K.near&&!P.near)return;const mark=off?innerWidth+'x'+K.near+P.near:'';if(off&&mark===done)return;done=mark;
+  if(P.near){P.body.rotation.y=-Math.PI/2+.38;P.body.position.y=0;P.m.legs.forEach((q,i)=>q.rotation.z=.12+Math.sin(t*2.6+i*Math.PI)*.38);P.m.a.rotation.x=.42+Math.sin(t*5)*.24*(Math.sin(t*.7)>-.2);P.m.h.rotation.set(Math.sin(t*.9)*.08,Math.sin(t*.6)*.22,Math.sin(t*2.6)*.03);cam.lookAt(0,1.05,0);paint(P)}
+  if(K.near){const W=end.clientWidth,H=svg.clientHeight,w=ski.clientWidth,at=q=>snowAt(clamp(q/W)),slope=(at(x+w*.2)-at(x-w*.2))*H/(w*.4)||0;
+   if(x===null)x=W*.25;if(off){x=W*.66;air=0}
+   else if(wait>0)wait-=dt;
+   else{x+=dir*dt*(Math.max(120,W*.13)*(1+clamp(slope*dir*3,-.35,.9)));if(!air&&(x/W-spot)*dir>0&&Math.abs(x/W-spot)<.04)air=1;
+    if(x<-w*.6||x>W+w*.6){dir=-dir;x=dir>0?-w*.6:W+w*.6;wait=.8;spot=.25+Math.random()*.5}}
+   air=Math.max(0,air-dt*.85);const up=Math.sin((1-air)*Math.PI)*(air>0);
+   K.m.g.rotation.z=-.2-up*.12+Math.sin(t*5)*.025;K.m.g.position.y=-.03+Math.abs(Math.sin(t*5))*.03;K.m.a.rotation.set(0,0,-1.3+up*1.25+Math.sin(t*2.5)*.12);K.m.h.rotation.set(0,-.35,.16+Math.sin(t*3)*.04);K.m.low.rotation.z=up*.16;K.body.rotation.y=-.38;
+   for(const q of spray){const a=(q.p+t*1.5)%1;q.b.visible=!off&&!air&&!wait;q.b.position.set(-1.25-a*(.8+q.r*.6),-.92+Math.sin(a*Math.PI)*(.25+q.r*.75),q.z*(1+a));q.b.scale.setScalar((1-a)*.1*(.5+q.r))}
+   paint(K);K.cv.style.transform=`scaleX(${dir})`;
+   ski.style.transform=`translate(${x-w/2}px,${-H+at(x)*H-1-up*52}px) rotate(${Math.atan(slope)*(1-up*.6)-dir*up*.12}rad)`;ski.classList.toggle('hi',air>.12)}};
+ requestAnimationFrame(draw);
+}
 try{start()}catch(e){console.warn('3D scene unavailable',e);$('still').remove();$('boom').remove();document.documentElement.classList.remove('wait')}
+try{extras()}catch(e){console.warn('3D extras unavailable',e);document.documentElement.classList.remove('on3d')}
 try{presents()}catch(e){console.warn('3D presents unavailable',e);$('giftgl')?.remove()}
 </script>
 </body>
