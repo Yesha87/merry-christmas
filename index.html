@@ -7,7 +7,10 @@
 <meta name="description" content="Fly with Santa over a snowy village, open a few presents, and set off fireworks for the New Year. A holiday card from Yesha Thompson.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123a5c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 23C6 10 14 4 23 7c4 2 5 6 5 10-3-3-5-4-6-3l3 9z' fill='%23c4162c'/%3E%3Crect x='3' y='21' width='25' height='7' rx='3.5' fill='%23fff' stroke='%23b9c9d8'/%3E%3Ccircle cx='28' cy='18' r='3.4' fill='%23fff' stroke='%23b9c9d8'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 9C12 1 4 2 5 6.500 5.500 9 11 9.500 16 9zM16 9c4-8 12-7 11-2.500C26.500 9 21 9.500 16 9z' fill='none' stroke='%23ffc14d' stroke-width='3' stroke-linejoin='round'/%3E%3Crect x='4' y='14' width='24' height='16' rx='2' fill='%23c4122c'/%3E%3Crect x='2' y='9' width='28' height='7' rx='2' fill='%23e8203c'/%3E%3Cpath d='M13.500 9h5v21h-5z' fill='%23ffc14d'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="img/first-wide.webp" media="(min-aspect-ratio:95/100)">
+<link rel="preload" as="image" href="img/first-tall.webp" media="(max-aspect-ratio:95/100)">
+<script>document.documentElement.classList.add('wait');setTimeout(()=>document.documentElement.classList.remove('wait'),9000)</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap">
 <style>
@@ -28,11 +31,14 @@ main{overflow-x:clip}
 .skip{position:fixed;left:16px;top:-80px;z-index:20;background:#fff;color:var(--ink);padding:10px 18px;border-radius:8px}
 .skip:focus{top:12px}
 
-/* sky: this gradient is also the picture if 3D cannot run */
-#sky{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 55%,#fff6df 0 13vmin,#fff3d633 13.2vmin,transparent 42vmin),linear-gradient(#0f3558,#3a6690 55%,#d98f9b 88%,#eef3ff 89%)}
-#scene{width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s}
+/* first picture: a still of the 3D scene's own opening frame, so nothing changes when 3D takes over */
+#sky{position:fixed;inset:0;z-index:-1;background:#123a5c url(img/first-wide.webp) center/auto 100% no-repeat}
+@media(min-aspect-ratio:12/5){#sky{background-size:cover}}
+@media(max-aspect-ratio:95/100){#sky{background-image:url(img/first-tall.webp)}}
+#scene{width:100%;height:100%;display:block;opacity:0;transition:opacity .4s}
 .gl #scene{opacity:1}
 
+#who .pill.ghost{background:#5f0615}#who .pill.ghost:hover{background:#430410}
 header{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:8px 26px;padding:12px var(--gut);transition:translate .35s,background .35s}
 header.on{background:#0d2c48e8}header.on .ghost{background:#ffffff26}
 header.up{translate:0 -110%}
@@ -53,7 +59,7 @@ h1{font-size:min(10vw,23svh);white-space:nowrap;text-shadow:0 4px 40px #0d2c4866
 h1 span{display:inline-block;animation:rise 1s cubic-bezier(.2,1.25,.35,1) both}
 h1 span+span{animation-delay:.14s}
 h1 small{display:block;font-size:.36em}
-h1{transition:opacity .35s}.gl h1{opacity:0}
+.wait h1,.gl h1{opacity:0}
 .ride{position:absolute;left:50%;translate:-50% 0;top:calc(100svh - 84px);gap:8px;padding:10px 24px;white-space:nowrap;box-shadow:0 8px 30px #0d2c4866}
 .ride svg{animation:nod 1.6s ease-in-out infinite}@keyframes nod{50%{transform:translateY(4px)}}
 @keyframes rise{from{opacity:0;transform:translateY(60px) rotate(3deg)}}
@@ -125,8 +131,8 @@ html:has(dialog[open]){overflow:hidden}
 
 #newyear{min-height:165svh;text-align:center;padding-top:24svh}
 #newyear .stick{position:sticky;top:0;min-height:100svh;padding-top:clamp(80px,12svh,140px)}
-#newyear h2{font-size:min(8vw,18svh);white-space:nowrap;text-shadow:0 4px 40px #071b30aa}
-#clock{display:flex;justify-content:center;gap:clamp(14px,3.4vw,52px);margin:26px 0 0;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px #071b30}
+#newyear h2{font-size:min(8vw,18svh);white-space:nowrap;text-shadow:0 4px 40px #000aa}
+#clock{display:flex;justify-content:center;gap:clamp(14px,3.4vw,52px);margin:26px 0 0;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px #000}
 #clock div{display:flex;flex-direction:column;min-width:2.6em}
 #clock b{font:800 clamp(34px,4.6vw,64px)/1 Figtree,sans-serif}
 #clock span{font-size:15px;font-weight:600;margin-top:4px}
@@ -491,17 +497,17 @@ function start(){
  let dpr=Math.min(devicePixelRatio,small?1.75:1.5);
  const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.4,400);
  const env=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environment=env;S.environmentIntensity=.32;
- const FOG=new THREE.Color('#a9718f'),FOG2=new THREE.Color('#27456b');S.fog=new THREE.Fog(FOG.clone(),32,125);
+ const FOG=new THREE.Color('#a9718f'),FOG2=new THREE.Color('#05070c');S.fog=new THREE.Fog(FOG.clone(),32,125);
 
  // light: warm rim from the moon, cool fill from the sky, a key near the camera
- S.add(new THREE.HemisphereLight('#9cc4ff','#c88aa6',.95));
+ const fill=new THREE.HemisphereLight('#9cc4ff','#c88aa6',.95);S.add(fill);
  const key=new THREE.DirectionalLight('#fff0dc',2.5);key.position.set(9,11,12);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0006;key.shadow.normalBias=.03;
  Object.assign(key.shadow.camera,{left:-7,right:12,top:7,bottom:-7,near:1,far:45});S.add(key);
  const rim=new THREE.DirectionalLight('#ffc6b0',2.4);rim.position.set(-6,7,-14);S.add(rim);
 
  // sky
  const skyU={uT:{value:0},uN:{value:0},a:{value:new THREE.Color('#0c2f52')},b:{value:new THREE.Color('#33638f')},c:{value:new THREE.Color('#d98797')},
-  a2:{value:new THREE.Color('#061529')},b2:{value:new THREE.Color('#0e2f52')},c2:{value:new THREE.Color('#2f527a')}};
+  a2:{value:new THREE.Color('#000000')},b2:{value:new THREE.Color('#020306')},c2:{value:new THREE.Color('#0a1019')}};
  const sky=new THREE.Mesh(new THREE.SphereGeometry(300,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:skyU,
   vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 d;uniform float uT,uN;uniform vec3 a,b,c,a2,b2,c2;
@@ -512,7 +518,7 @@ function start(){
   vec3 g=n*130.,id=floor(g);float r=h(id);float s=step(.988,r)*smoothstep(.45,.0,length(fract(g)-.5));
   col+=s*smoothstep(.06,.3,y)*(.6+.4*sin(uT*2.+r*900.))*1.5;
   float w=sin(n.x*5.+uT*.12)*.05+sin(n.x*11.-uT*.17)*.025;float band=smoothstep(.0,.05,y-.2-w)*smoothstep(.32,.05,y-.2-w);
-  col+=band*(.5+.5*sin(n.x*42.+sin(n.x*9.+uT*.3)*3.))*vec3(.05,.34,.3)*(.45-uN*.15);
+  col+=band*(.5+.5*sin(n.x*42.+sin(n.x*9.+uT*.3)*3.))*vec3(.05,.34,.3)*(.45-uN*.45);
   gl_FragColor=vec4(col,1.);${FRAG_END}}`}));S.add(sky);
 
  // moon
@@ -619,7 +625,7 @@ function start(){
  let W=0,Hh=0;
  const size=()=>{const w=innerWidth,h=$('sky').clientHeight;if(w!==W||Math.abs(h-Hh)>1){W=w;Hh=h;R.setPixelRatio(dpr);R.setSize(w,h,false);composer?.setPixelRatio(dpr);composer?.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();px.value=dpr*h/900;placeTitle()}
   stops=secs.map(s=>({k:s.dataset.key,y:s.offsetTop+(s.dataset.key==='hero'?0:(s.offsetHeight-h)/2)}));dirty=true};
- let dirty=true,paused=calm.matches,t=6,sm=scrollY,age=paused?99:0,flyIn=paused?1:0,shot=0,mx=0,my=0,cx=0,cy=0;
+ let dirty=true,paused=calm.matches,t=6,sm=scrollY,age=paused?99:0,flyIn=1,shot=0,mx=0,my=0,cx=0,cy=0;
  const A=V(0,0,0),B=V(0,0,0),P=V(0,0,0),Q=V(0,0,0),who=$('who');
  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}},{passive:true});
  addEventListener('scroll',()=>dirty=true,{passive:true});
@@ -637,7 +643,7 @@ function start(){
   if(paused&&!dirty)return;dirty=false;
   // step quality down on machines that cannot keep up
   if(!paused&&raw<.5){frames++;if(raw>.021)slow++;if(frames>45){if(slow>24){if(bloom&&composer)bloom=false;else if(dpr>.8){dpr=Math.max(.8,dpr-.25);W=0;size()}}frames=slow=0}}
-  if(!paused){t+=dt;age+=dt;flyIn=clamp((age-.9)/2.6)}
+  if(!paused){t+=dt;age+=dt}
   sm=paused?scrollY:sm+(scrollY-sm)*(1-Math.exp(-dt*7));
   const K=cam.aspect<.95?keysP:cam.aspect<1.5?keysM:keysW;let i=0;while(i<stops.length-2&&sm>stops[i+1].y)i++;
   const f=ease(clamp((sm-stops[i].y)/(stops[i+1].y-stops[i].y))),a=K[stops[i].k],b=K[stops[i+1].k];
@@ -648,8 +654,10 @@ function start(){
   cam.position.copy(P);cam.position.x+=cx*.7;cam.position.y-=cy*.4;cam.lookAt(Q);wind.value=cx*2;
   skyU.uN.value=year;S.fog.color.copy(FOG).lerp(FOG2,year);sky.position.copy(cam.position);sky.rotation.y=0;
   moon.position.set(year?46:cam.position.x*-.2+4,year?24:cam.aspect<.95?12:2,-150);moon.scale.setScalar(year?.42:cam.aspect<.95?.7:1);moon.lookAt(cam.position);
-  halo.material.opacity=year?.25:.5;
+  halo.material.opacity=year?.12:.5;
   if(glowPass)glowPass.enabled=bloom;
+  // New Year is a black night: only moonlight, windows and fireworks
+  fill.intensity=year?.1:.95;key.intensity=year?1:2.5;rim.intensity=year?.7:2.4;S.environmentIntensity=year?.1:.32;
   // the team
   const e=1-(1-flyIn)**3;team.position.fromArray(a[2]).lerp(A.fromArray(b[2]),m);
   if(year){team.position.x=((t*5)%110)-55;team.position.y=9+Math.sin(t*.4)*1.5}
@@ -661,8 +669,8 @@ function start(){
   // title: letters drop in, sway, spring when touched, and lift off as the ride starts
   const lift=i===0?m:1;title.g.visible=lift<.85;
   if(title.g.visible){title.g.position.copy(title.g.home);
-   for(const l of title.letters){const d=l.userData,a=Math.max(0,age-.25-d.i*.075),inb=a>4?0:a===0?6:6*Math.exp(-4.6*a)*Math.cos(a*8.5);
-    d.v+=(-d.kick*70-d.v*5)*dt;d.kick+=d.v*dt;
+   for(const l of title.letters){const d=l.userData,a=Math.max(0,age-.1-d.i*.06),inb=a>4?0:a===0?6:6*Math.exp(-4.6*a)*Math.cos(a*8.5);
+    l.visible=a>0;d.v+=(-d.kick*70-d.v*5)*dt;d.kick+=d.v*dt;
     l.position.y=d.y+inb+Math.sin(t*1.5+d.i*.55)*.022+lift*lift*(5+d.i%3*1.6);
     d.inner.rotation.set(-.06+d.kick*.35,d.kick*1.1+Math.sin(t*.8+d.i*.4)*.07,Math.sin(t*1.2+d.i)*.018+lift*(d.i%2?.5:-.5));d.inner.scale.setScalar(1+Math.abs(d.kick)*.12)}
    const lit=clamp((age-1.7)/.5);
@@ -738,7 +746,7 @@ function presents(){
    R.setViewport(x,y,b.width,b.height);R.setScissor(x,y,b.width,b.height);R.render(it.S,cam)})};
  requestAnimationFrame(draw);
 }
-try{start()}catch(e){console.warn('3D scene unavailable',e);$('still').remove();$('boom').remove()}
+try{start()}catch(e){console.warn('3D scene unavailable',e);$('still').remove();$('boom').remove();document.documentElement.classList.remove('wait')}
 try{presents()}catch(e){console.warn('3D presents unavailable',e);$('giftgl')?.remove()}
 </script>
 </body>
