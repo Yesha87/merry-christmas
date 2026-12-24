@@ -10,6 +10,8 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 9C12 1 4 2 5 6.500 5.500 9 11 9.500 16 9zM16 9c4-8 12-7 11-2.500C26.500 9 21 9.500 16 9z' fill='none' stroke='%23ffc14d' stroke-width='3' stroke-linejoin='round'/%3E%3Crect x='4' y='14' width='24' height='16' rx='2' fill='%23c4122c'/%3E%3Crect x='2' y='9' width='28' height='7' rx='2' fill='%23e8203c'/%3E%3Cpath d='M13.500 9h5v21h-5z' fill='%23ffc14d'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="img/first-wide.webp" media="(min-aspect-ratio:95/100)">
 <link rel="preload" as="image" href="img/first-tall.webp" media="(max-aspect-ratio:95/100)">
+<link rel="preload" as="image" href="img/word-wide.webp" media="(min-aspect-ratio:95/100)">
+<link rel="preload" as="image" href="img/word-tall.webp" media="(max-aspect-ratio:95/100)">
 <script>document.documentElement.classList.add('wait');setTimeout(()=>document.documentElement.classList.remove('wait'),9000)</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap">
@@ -35,7 +37,11 @@ main{overflow-x:clip}
 #sky{position:fixed;inset:0;z-index:-1;background:#123a5c url(img/first-wide.webp) center/auto 100% no-repeat}
 @media(min-aspect-ratio:12/5){#sky{background-size:cover}}
 @media(max-aspect-ratio:95/100){#sky{background-image:url(img/first-tall.webp)}}
-#scene{width:100%;height:100%;display:block;opacity:0;transition:opacity .4s}
+/* still of the 3D title, sized by the same rule the 3D title uses */
+#word{position:absolute;left:50%;translate:-50% -50%;top:31.5%;width:min(100vw,207.16vh);aspect-ratio:1800/459;background:url(img/word-wide.webp) center/100% 100%}
+@media(max-aspect-ratio:95/100){#word{top:29%;width:min(100vw,145.50vh);aspect-ratio:900/568;background-image:url(img/word-tall.webp)}}
+html:not(.wait):not(.gl) #word{display:none}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}
 .gl #scene{opacity:1}
 
 #who .pill.ghost{background:#5f0615}#who .pill.ghost:hover{background:#430410}
@@ -96,7 +102,7 @@ h1 small{display:block;font-size:.36em}
 .live .gift[aria-expanded=false]:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
 .refs{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr);gap:clamp(14px,2vw,28px);margin-top:28px}
 figure{margin:0}
-@media(max-width:520px){.on3d .refs{margin-top:112px!important}}
+@media(max-width:520px){.refs{margin-top:112px!important}}
 .refs video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;background:var(--deep)}
 figcaption,.refs footer{font-weight:700;font-size:20px;margin-top:12px;line-height:1.35}
 figcaption span,.refs footer span{display:block;font-weight:500;font-size:16px}
@@ -125,7 +131,7 @@ html:has(dialog[open]){overflow:hidden}
 .ice li b{display:block;font-size:18px;line-height:1.3}.ice li em{font-style:normal;font-size:15px}
 .ice li svg{width:20px;flex:none}
 .ice .pill{justify-self:start;background:var(--red);color:#fff}.ice .pill:hover{background:var(--deep)}
-.ice img{grid-column:2;grid-row:2/4;align-self:end;width:118%;margin:0 -9% -34px;transform-origin:50% 95%;animation:rock 3.2s ease-in-out infinite}
+.ice img{height:auto;grid-column:2;grid-row:2/4;align-self:end;width:118%;margin:0 -9% -34px;transform-origin:50% 95%;animation:rock 3.2s ease-in-out infinite}
 @keyframes rock{0%,100%{rotate:-2.5deg}50%{rotate:2.5deg}}
 .x{position:absolute!important;z-index:2;right:14px;top:14px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#0b3a63;color:#fff}.x:hover{background:var(--red)}
 @media(max-width:640px){.ice{grid-template-columns:minmax(0,1fr) 128px;column-gap:8px;padding-bottom:48px}.ice ul{grid-column:1/-1}.ice img{grid-row:3;margin-bottom:-26px;width:136px;margin-left:0}.ice .pill{align-self:center;padding-inline:16px}}
@@ -172,10 +178,26 @@ html:has(dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/FontLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/TextGeometry.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js">
 </head>
 <body>
 <a class="skip" href="#who">Skip to who I am</a>
-<div id="sky" aria-hidden="true"><canvas id="scene"></canvas></div>
+<div id="sky" aria-hidden="true"><i id="word"></i><canvas id="scene"></canvas></div>
 
 <header>
   <a class="me" href="#top">Yesha</a>
@@ -255,6 +277,7 @@ html:has(dialog[open]){overflow:hidden}
   <h2 id="sitesh"></h2>
   <ul id="wplist"></ul>
   <a class="pill" href="https://yesha87.github.io/yesha-portfolio/index.html#work">See all my work</a>
+  <img src="img/snowman.webp" width="608" height="800" loading="lazy" alt="">
 </div></dialog>
 
 <footer class="end">
@@ -270,6 +293,7 @@ html:has(dialog[open]){overflow:hidden}
 <script>
 {
 const $=i=>document.getElementById(i);
+$('gifts').classList.add('live');document.querySelectorAll('.gift').forEach(g=>g.setAttribute('aria-expanded',false));
 // One sound at a time: starting a review stops the other one and the music
 const vids=[...document.querySelectorAll('.refs video')];
 vids.forEach(v=>v.onplay=()=>{vids.forEach(o=>o!==v&&o.pause());if(on)$('music').click()});
@@ -509,7 +533,8 @@ const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=12
  r.addColorStop(0,'#fff');r.addColorStop(.25,'#ffffff88');r.addColorStop(1,'#fff0');x.fillStyle=r;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 const FRAG_END='\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
 
-function start(){
+const breath=()=>new Promise(f=>setTimeout(f));
+async function start(){
  const small=Math.min(innerWidth,innerHeight)<620||matchMedia('(pointer:coarse)').matches;
  const R=new THREE.WebGLRenderer({canvas:$('scene'),antialias:small,powerPreference:'high-performance'});
  R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -524,6 +549,7 @@ function start(){
  Object.assign(key.shadow.camera,{left:-7,right:12,top:7,bottom:-7,near:1,far:45});S.add(key);
  const rim=new THREE.DirectionalLight('#ffc6b0',2.4);rim.position.set(-6,7,-14);S.add(rim);
 
+ await breath();
  // sky
  const skyU={uT:{value:0},uN:{value:0},a:{value:new THREE.Color('#0c2f52')},b:{value:new THREE.Color('#33638f')},c:{value:new THREE.Color('#d98797')},
   a2:{value:new THREE.Color('#000000')},b2:{value:new THREE.Color('#020306')},c2:{value:new THREE.Color('#0a1019')}};
@@ -578,14 +604,16 @@ function start(){
  strip.traverse(m=>m.frustumCulled=false);
  for(const i of[-1,0,1]){const c=strip.clone();c.position.x=i*L;world.add(c)}
 
+ await breath();
  // the flying team
  const team=new THREE.Group();S.add(team);
  const santa=makeSanta();santa.g.position.set(-.35,.5,0);const sleigh=bake(makeSleigh());sleigh.add(santa.g);team.add(sleigh);
- const deer=[[3.7,.62],[3.7,-.62],[6.1,.62],[6.1,-.62],[8.3,0]].map(([x,z],i)=>{const d=makeDeer(i===4);d.g.position.set(x,.55,z);d.home=x;d.i=i;team.add(d.g);return d});
+ const deer=[];for(const[i,[x,z]]of[[3.7,.62],[3.7,-.62],[6.1,.62],[6.1,-.62],[8.3,0]].entries()){await breath();const d=makeDeer(i===4);d.g.position.set(x,.55,z);d.i=i;team.add(d.g);deer.push(d)}
  for(const z of[.24,-.24])tube(team,M.seat,[[1,1.4,z*2],[2.6,1.15,z*2],[4.4,1.0,z*3.2],[6.7,1.05,z*3.2],[8.9,1.05,z]],.022,60);
  tube(team,M.gold,[[2.3,.1,0],[3.7,.35,0],[6,.38,0],[8,.4,0]],.035,40);
  const lamp=new THREE.PointLight('#ff5a3c',5,6);lamp.position.set(10,1.4,0);team.add(lamp);
 
+ await breath();
  // the title hangs in front of the opening camera
  const title=makeTitle(small);S.add(title.g);
  const placeTitle=()=>{const tall=cam.aspect<.95,K=(tall?keysP:keysW).hero,D=tall?24:22,e=V(...K[0]),q=new THREE.PerspectiveCamera();q.position.copy(e);q.lookAt(...K[1]);
@@ -598,6 +626,7 @@ function start(){
   if(best&&(best!==hot||force>5))best.userData.v+=force;hot=best};
  addEventListener('pointermove',e=>poke(e,5),{passive:true});addEventListener('pointerdown',e=>poke(e,11),{passive:true});
 
+ await breath();
  // magic dust behind the sleigh
  const points=(n,attr,uniforms,vs,fs)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
   for(const key in attr){const w=attr[key][0],a=new Float32Array(n*w);for(let i=0;i<n;i++){const v=[].concat(attr[key][1](i));for(let j=0;j<w;j++)a[i*w+j]=v[j]}g.setAttribute(key,new THREE.BufferAttribute(a,w))}
@@ -644,7 +673,7 @@ function start(){
  let W=0,Hh=0;
  const size=()=>{const w=innerWidth,h=$('sky').clientHeight;if(w!==W||Math.abs(h-Hh)>1){W=w;Hh=h;R.setPixelRatio(dpr);R.setSize(w,h,false);composer?.setPixelRatio(dpr);composer?.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();px.value=dpr*h/900;placeTitle()}
   stops=secs.map(s=>({k:s.dataset.key,y:s.offsetTop+(s.dataset.key==='hero'?0:(s.offsetHeight-h)/2)}));dirty=true};
- let dirty=true,paused=calm.matches,t=6,sm=scrollY,age=paused?99:0,flyIn=1,shot=0,mx=0,my=0,cx=0,cy=0;
+ let intro=0,dirty=true,paused=calm.matches,t=6,sm=scrollY,age=99,flyIn=1,shot=0,mx=0,my=0,cx=0,cy=0;
  const A=V(0,0,0),B=V(0,0,0),P=V(0,0,0),Q=V(0,0,0),who=$('who');
  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}},{passive:true});
  addEventListener('scroll',()=>dirty=true,{passive:true});
@@ -661,8 +690,8 @@ function start(){
   const r=who.getBoundingClientRect();if(r.top<=0&&r.bottom>=innerHeight){sm=scrollY;return}
   if(paused&&!dirty)return;dirty=false;
   // step quality down on machines that cannot keep up
-  if(!paused&&raw<.5){frames++;if(raw>.021)slow++;if(frames>45){if(slow>24){if(bloom&&composer)bloom=false;else if(dpr>.8){dpr=Math.max(.8,dpr-.25);W=0;size()}}frames=slow=0}}
-  if(!paused){t+=dt;age+=dt}
+  if(!paused&&raw<.5&&intro>2){frames++;if(raw>.021)slow++;if(frames>45){if(slow>24){if(bloom&&composer)bloom=false;else if(dpr>.8){dpr=Math.max(.8,dpr-.25);W=0;size()}}frames=slow=0}}
+  if(!paused){t+=dt;intro+=dt}
   sm=paused?scrollY:sm+(scrollY-sm)*(1-Math.exp(-dt*7));
   const K=cam.aspect<.95?keysP:cam.aspect<1.5?keysM:keysW;let i=0;while(i<stops.length-2&&sm>stops[i+1].y)i++;
   const f=ease(clamp((sm-stops[i].y)/(stops[i+1].y-stops[i].y))),a=K[stops[i].k],b=K[stops[i+1].k];
@@ -689,7 +718,7 @@ function start(){
   const lift=i===0?m:1;title.g.visible=lift<.85;
   if(title.g.visible){title.g.position.copy(title.g.home);
    for(const l of title.letters){const d=l.userData,a=Math.max(0,age-.1-d.i*.06),inb=a>4?0:a===0?6:6*Math.exp(-4.6*a)*Math.cos(a*8.5);
-    l.visible=a>0;d.v+=(-d.kick*70-d.v*5)*dt;d.kick+=d.v*dt;
+    if(intro>.35+d.i*.055&&!d.waved){d.waved=1;d.v+=4.5}d.v+=(-d.kick*70-d.v*5)*dt;d.kick+=d.v*dt;
     l.position.y=d.y+inb+Math.sin(t*1.5+d.i*.55)*.022+lift*lift*(5+d.i%3*1.6);
     d.inner.rotation.set(-.06+d.kick*.35,d.kick*1.1+Math.sin(t*.8+d.i*.4)*.07,Math.sin(t*1.2+d.i)*.018+lift*(d.i%2?.5:-.5));d.inner.scale.setScalar(1+Math.abs(d.kick)*.12)}
    const lit=clamp((age-1.7)/.5);
@@ -702,27 +731,11 @@ function start(){
   for(const q of bursts){if(!paused)q.age+=dt;q.u.uA.value=q.age;q.m.visible=!!year&&q.age<3.6}
   composer?composer.render():R.render(S,cam);
  };
- R.compile(S,cam);
- requestAnimationFrame(n=>{prev=n;frame(n);document.documentElement.classList.add('gl')});
+ // warm up: every shader, texture and shadow is ready before the still is swapped for the live scene
+ bursts.forEach(q=>q.m.visible=true);await R.compileAsync(S,cam);await breath();
+ composer?composer.render():R.render(S,cam);bursts.forEach(q=>q.m.visible=false);await breath();
+ dirty=true;prev=performance.now();frame(prev);document.documentElement.classList.add('gl');
  return env;
-}
-
-/* ---------- snowman for the pop-up: rendered once, then rocked with CSS ---------- */
-function snowman(R,env){
- const S=new THREE.Scene(),g=new THREE.Group(),snow=mat('#ffffff',.9),carrot=mat('#ff8a2b',.6),wood=mat('#6b4430',.9),lump=fluffy(new THREE.SphereGeometry(1,48,36),.012);S.add(g);S.environment=env;S.environmentIntensity=.45;
- S.add(new THREE.HemisphereLight('#e8f6ff','#6fb4e0',1.1));const l=new THREE.DirectionalLight('#fff1dc',2.2);l.position.set(-4,6,6);S.add(l);const b=new THREE.DirectionalLight('#8fd6ff',1.6);b.position.set(6,3,-4);S.add(b);
- add(g,lump,snow,[0,.95,0],[1.12,1.02,1.08]);add(g,lump,snow,[0,2.32,0],[.82,.78,.8]);add(g,lump,snow,[0,3.4,0],[.62,.6,.6]);
- for(const y of[2.02,2.36,2.68])add(g,ball,M.black,[0,y,.8-(Math.abs(y-2.34))*.12],[.075,.075,.05]);
- for(const s of[1,-1]){add(g,ball,M.black,[s*.21,3.52,.55],[.07,.085,.05]);add(g,ball,M.fur,[s*.21-.02,3.55,.6],.018);add(g,ball,M.blush,[s*.36,3.3,.45],[.1,.07,.05]);
-  limb(g,wood,[s*.72,2.45,0],[s*1.45,s>0?3.25:2.75,.15],.055,.04);limb(g,wood,[s*1.28,s>0?3.06:2.67,.12],[s*1.62,s>0?3.02:2.52,.2],.03);add(g,ball,M.red,[s*1.5,s>0?3.32:2.8,.16],[.17,.2,.15]);add(g,ring(.13,.05),M.fur,[s*1.42,s>0?3.2:2.72,.15],1,[Math.PI/2,s*.6,0])}
- add(g,new THREE.ConeGeometry(.095,.62,20),carrot,[0,3.38,.86],1,[Math.PI/2,0,0]);
- for(let i=-3;i<4;i++)add(g,ball,M.black,[i*.075,3.12+i*i*.011,.56-Math.abs(i)*.018],.032);
- add(g,new THREE.TorusGeometry(.56,.14,14,48),M.red,[0,2.95,0],[1,1,1],[Math.PI/2,0,0]);limb(g,M.red,[.34,2.88,.5],[.42,2.2,.82],.13,.15);for(let i=0;i<4;i++)limb(g,M.gold,[.33+i*.06,2.1,.86],[.33+i*.06,1.92,.88],.022);
- const h=new THREE.Group();h.position.set(.06,3.86,0);h.rotation.z=-.14;g.add(h);
- add(h,new THREE.CylinderGeometry(.72,.72,.07,48),M.sleigh);add(h,new THREE.CylinderGeometry(.5,.45,.72,48),M.sleigh,[0,.38,0]);add(h,new THREE.CylinderGeometry(.475,.462,.16,48),M.red,[0,.13,0]);add(h,ball,M.gold,[.2,.14,.43],.075);add(h,puff,M.fur,[0,.74,0],[.46,.09,.46]);
- g.rotation.y=-.28;const cam=new THREE.PerspectiveCamera(26,.76,.1,50);cam.position.set(0,2.9,11.2);cam.lookAt(0,2.35,0);
- R.setPixelRatio(1);R.setSize(608,800,false);R.setViewport(0,0,608,800);R.setScissor(0,0,608,800);R.setClearColor(0,0);R.clear();R.render(S,cam);
- const im=new Image();im.alt='';im.src=R.domElement.toDataURL('image/png');document.querySelector('.ice').append(im);
 }
 
 /* ---------- presents: one small canvas laid over the grid, one view per button ---------- */
@@ -736,7 +749,6 @@ function presents(){
   g=>{add(g,new RoundedBoxGeometry(1.05,1.05,.5,4,.06),mat('#2f9e6e',.5),[0,-.1,0]);tube(g,M.gold,[[-.28,.35,.27],[-.24,.72,.27],[0,.85,.27],[.24,.72,.27],[.28,.35,.27]],.045,30);add(g,ball,M.fur,[0,-.08,.25],[.2,.2,.05])},
   g=>{for(const s of[1,-1]){limb(g,M.gold,[s*.62,0,0],[s*.28,.38,0],.09);limb(g,M.gold,[s*.62,0,0],[s*.28,-.38,0],.09)}limb(g,M.fur,[-.12,-.45,0],[.12,.45,0],.08)},
   g=>{add(g,new THREE.TorusGeometry(.42,.09,14,48),M.gold,[-.1,.15,0]);add(g,ball,mat('#bfe6ff',.1),[-.1,.15,0],[.36,.36,.05]);limb(g,M.black,[.24,-.2,0],[.62,-.6,0],.1)}];
- snowman(R,env);
  const looks=[['#ffffff',M.red],['#0f5c4f',M.gold],['#f4b3bd',M.fur],['#1d4f7d',M.gold]];
  const items=[...grid.querySelectorAll('.gift')].map((el,i)=>{
   const S=new THREE.Scene();S.environment=env;S.environmentIntensity=.55;S.add(new THREE.HemisphereLight('#fff','#c4162c',1));const l=new THREE.DirectionalLight('#fff3e0',2.4);l.position.set(4,8,6);S.add(l);
@@ -800,9 +812,13 @@ function extras(){
    ski.style.transform=`translate(${x-w/2}px,${-H+at(x)*H-1-up*52}px) rotate(${Math.atan(slope)*(1-up*.6)-dir*up*.12}rad)`;ski.classList.toggle('hi',air>.12)}};
  requestAnimationFrame(draw);
 }
-try{start()}catch(e){console.warn('3D scene unavailable',e);$('still').remove();$('boom').remove();document.documentElement.classList.remove('wait')}
-try{extras()}catch(e){console.warn('3D extras unavailable',e);document.documentElement.classList.remove('on3d')}
-try{presents()}catch(e){console.warn('3D presents unavailable',e);$('giftgl')?.remove()}
+// The opening goes first; presents and the extra Santas are built once it is running, or as soon as someone scrolls
+start().catch(e=>{console.warn('3D scene unavailable',e);$('still')?.remove();$('boom')?.remove();document.documentElement.classList.remove('wait')}).then(async()=>{
+ await new Promise(f=>{setTimeout(f,2600);addEventListener('scroll',f,{once:true,passive:true})});
+ const idle=()=>new Promise(f=>(self.requestIdleCallback||setTimeout)(f,{timeout:600}));
+ await idle();try{presents()}catch(e){console.warn('3D presents unavailable',e);$('giftgl')?.remove();$('gifts').classList.remove('live')}
+ await idle();try{extras()}catch(e){console.warn('3D extras unavailable',e);document.documentElement.classList.remove('on3d')}
+});
 </script>
 </body>
 </html>
